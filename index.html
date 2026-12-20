@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>play_store</title>
+<style>
+  :root{
+    --bg:#f7f8ff; --card:#ffffff; --text:#1b1c3a; --muted:#7a7d9c; --border:#e8e9f6;
+    --g1:#6366f1; --g2:#ec4899; --g3:#f59e0b;
+    --grad:linear-gradient(120deg,#6366f1 0%,#ec4899 55%,#f59e0b 100%);
+    --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{background:var(--grad);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5;box-shadow:0 4px 24px rgba(99,102,241,.35)}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo-mark{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .logo-mark svg{width:20px;height:20px}
+  h1{margin:0;font-size:22px;letter-spacing:.3px;font-weight:800}
+  .badge{display:none;font-size:11px;background:rgba(255,255,255,.25);padding:3px 10px;border-radius:999px;margin-left:10px;font-weight:600}
+  body.dev .badge{display:inline-block}
+  .switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-size:14px;font-weight:600}
+  .switch input{display:none}
+  .track{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.35);position:relative;transition:.2s}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .switch input:checked + .track{background:#22c55e}
+  .switch input:checked + .track::after{left:23px}
+  .hero{max-width:1000px;margin:28px auto 0;padding:0 16px}
+  .search{width:100%;font:inherit;padding:14px 18px;border-radius:14px;border:2px solid transparent;background:#fff;box-shadow:0 4px 20px rgba(99,102,241,.12);color:var(--text)}
+  .search:focus{outline:none;border-color:var(--g1)}
+  main{max-width:1000px;margin:0 auto;padding:20px 16px 64px}
+  .dev-only{display:none}
+  body.dev .dev-only{display:block}
+  .uploader{background:#fff;border-radius:18px;padding:18px;margin-bottom:22px;box-shadow:0 6px 24px rgba(236,72,153,.12);border:1px solid var(--border)}
+  .drop{border:2px dashed #c7c9f5;background:linear-gradient(135deg,#eef0ff,#fff0f8);border-radius:14px;padding:30px;text-align:center;color:var(--g1);font-weight:600;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--g2);color:var(--g2);transform:scale(1.01)}
+  .drop.busy{opacity:.6;pointer-events:none}
+  textarea{width:100%;margin-top:12px;font:inherit;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);resize:vertical}
+  textarea:focus{outline:2px solid #c7c9f5;border-color:var(--g1)}
+  .prog{display:none;margin-top:12px;background:#eef0ff;border-radius:999px;height:26px;position:relative;overflow:hidden}
+  .prog #progBar{height:100%;width:0;background:var(--grad);transition:width .2s}
+  .prog #progTxt{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#1b1c3a;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .item{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--border);box-shadow:0 4px 16px rgba(27,28,58,.06);display:flex;flex-direction:column;gap:12px;transition:.18s}
+  .item:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(99,102,241,.2)}
+  .top{display:flex;gap:14px;align-items:center}
+  .icon{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .name{font-weight:700;word-break:break-word;line-height:1.25}
+  .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .desc{font-size:14px;color:#44466b;white-space:pre-wrap;word-break:break-word;flex:1}
+  .desc.empty{color:var(--muted);font-style:italic}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:10px;border:none;cursor:pointer;transition:.15s}
+  .btn-dl{flex:1;background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(236,72,153,.35);text-align:center;text-decoration:none;display:inline-block}
+  .btn-dl:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn-sec{background:#eef0ff;color:var(--g1)}
+  .btn-sec:hover{background:#e0e3ff}
+  .btn-del{background:#fee2e2;color:var(--danger)}
+  .btn-del:hover{background:#fecaca}
+  .empty-state{text-align:center;color:var(--muted);padding:56px 0;grid-column:1/-1}
+  .overlay{position:fixed;inset:0;background:rgba(27,28,58,.55);backdrop-filter:blur(4px);display:none;place-items:center;z-index:20;padding:16px}
+  .overlay.show{display:grid}
+  .modal{background:#fff;border-radius:20px;padding:26px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal h2{margin:0 0 6px;font-size:20px}
+  .modal p{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .modal input{width:100%;font:inherit;font-size:20px;text-align:center;letter-spacing:4px;padding:12px;border-radius:12px;border:2px solid var(--border);margin-bottom:8px}
+  .modal input:focus{outline:none;border-color:var(--g1)}
+  .err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:8px}
+  .modal .row{display:flex;gap:8px}
+  .modal .row button{flex:1}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b1c3a;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M5 3l15 9-15 9z" fill="url(#lg)"/></svg>
+    </div>
+    <h1>play_store<span class="badge">режим разработчика</span></h1>
+  </div>
+  <label class="switch">
+    <span>Режим разработчика</span>
+    <input type="checkbox" id="devToggle">
+    <span class="track"></span>
+  </label>
+</header>
+
+<div class="hero"><input type="text" class="search" id="search" placeholder="🔍  Поиск по названию и описанию"></div>
+
+<main>
+  <section class="dev-only uploader">
+    <div class="drop" id="drop">⬆ Перетащите файлы сюда или нажмите, чтобы выбрать</div>
+    <input type="file" id="fileInput" multiple hidden>
+    <textarea id="newDesc" rows="2" placeholder="Описание для загружаемых файлов (необязательно)"></textarea>
+    <div class="prog" id="prog"><div id="progBar"></div><span id="progTxt"></span></div>
+  </section>
+  <div class="grid" id="list"></div>
+</main>
+
+<div class="overlay" id="codeOverlay">
+  <div class="modal" id="codeModal">
+    <h2>🔐 Режим разработчика</h2>
+    <p>Введите код доступа</p>
+    <input type="password" id="codeInput" autocomplete="off">
+    <div class="err" id="codeErr"></div>
+    <div class="row">
+      <button class="btn-sec" id="codeCancel">Отмена</button>
+      <button class="btn-dl" id="codeOk">Войти</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== НАСТРОЙКА: адрес вашего Worker (без слеша на конце) =====
+const API_URL = 'https://play-store.kakskisa.workers.dev';
+
+const CHUNK = 10 * 1024 * 1024; // размер куска при загрузке, 10 МБ (не менять без нужды)
+let devCode = null;
+
+const $ = id => document.getElementById(id);
+const list = $('list');
+let dev = false, cache = [];
+
+const api = (path, opts = {}) => fetch(API_URL + path, {
+  ...opts,
+  headers: {...(opts.headers || {}), ...(devCode ? {'X-Dev-Code': devCode} : {})}
+});
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 4000); }
+const COLORS = ['linear-gradient(135deg,#6366f1,#8b5cf6)','linear-gradient(135deg,#ec4899,#f43f5e)','linear-gradient(135deg,#f59e0b,#f97316)','linear-gradient(135deg,#10b981,#14b8a6)','linear-gradient(135deg,#0ea5e9,#6366f1)','linear-gradient(135deg,#a855f7,#ec4899)'];
+function ext(name){ const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i+1, i+5).toLowerCase() : 'file'; }
+function colorFor(name){ let h = 0; for(const c of ext(name)) h = (h*31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+function fmtSize(b){ if(b < 1024) return b + ' Б'; if(b < 1048576) return (b/1024).toFixed(1) + ' КБ'; if(b < 1073741824) return (b/1048576).toFixed(1) + ' МБ'; return (b/1073741824).toFixed(2) + ' ГБ'; }
+function esc(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function load(){
+  try{
+    const r = await api('/api/files');
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    cache = await r.json();
+    render();
+  }catch(e){ toast('Не удалось загрузить список: ' + e.message); }
+}
+function render(){
+  const q = $('search').value.trim().toLowerCase();
+  let items = cache;
+  if(q) items = items.filter(f => (f.name + ' ' + (f.description||'')).toLowerCase().includes(q));
+  if(!items.length){
+    list.innerHTML = '<div class="empty-state">' + (q ? 'Ничего не найдено 🔎' : 'Пока нет файлов 📭') + '</div>';
+    return;
+  }
+  list.innerHTML = items.map(f => `
+    <div class="item" data-id="${f.id}">
+      <div class="top">
+        <div class="icon" style="background:${colorFor(f.name)}">${esc(ext(f.name))}</div>
+        <div>
+          <div class="name">${esc(f.name)}</div>
+          <div class="meta">${fmtSize(f.size)} · ${new Date(f.created).toLocaleDateString('ru-RU')}</div>
+        </div>
+      </div>
+      <div class="desc ${f.description ? '' : 'empty'}">${f.description ? esc(f.description) : 'Без описания'}</div>
+      <div class="actions">
+        <a class="btn-dl" href="${API_URL}/api/download/${f.id}">⬇ Скачать</a>
+        ${dev ? '<button class="btn-sec" data-act="edit">✏️</button><button class="btn-del" data-act="delete">🗑</button>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+list.addEventListener('click', async e => {
+  const btn = e.target.closest('button');
+  if(!btn || !dev) return;
+  const id = btn.closest('.item').dataset.id;
+  const rec = cache.find(f => f.id === id);
+  if(!rec) return;
+  if(btn.dataset.act === 'edit'){
+    const d = prompt('Описание файла:', rec.description || '');
+    if(d === null) return;
+    const r = await api('/api/files/' + id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({description:d.trim()})});
+    if(!r.ok) toast('Ошибка: HTTP ' + r.status); else load();
+  } else if(btn.dataset.act === 'delete'){
+    if(!confirm('Удалить «' + rec.name + '»?')) return;
+    const r = await api('/api/files/' + id, {method:'DELETE'});
+    if(!r.ok) toast('Ошибка: HTTP ' + r.status); else load();
+  }
+});
+
+// ---------- загрузка больших файлов кусками ----------
+function setProg(name, p){
+  $('prog').style.display = 'block';
+  $('progBar').style.width = Math.round(p*100) + '%';
+  $('progTxt').textContent = name + ' — ' + Math.round(p*100) + '%';
+}
+function hideProg(){ $('prog').style.display = 'none'; $('progBar').style.width = '0'; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const jsonOpts = (method, body) => ({method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+
+async function uploadFile(f, description){
+  const sr = await api('/api/upload/start', {method:'POST'});
+  if(!sr.ok) throw new Error('не удалось начать загрузку (HTTP ' + sr.status + ')');
+  const {id, uploadId} = await sr.json();
+  const n = Math.max(1, Math.ceil(f.size / CHUNK));
+  const parts = [];
+  try{
+    for(let i = 0; i < n; i++){
+      const blob = f.slice(i * CHUNK, (i + 1) * CHUNK);
+      let part = null, lastErr;
+      for(let t = 0; t < 4 && !part; t++){
+        try{
+          const r = await api(`/api/upload/part?id=${id}&uploadId=${encodeURIComponent(uploadId)}&n=${i+1}`, {method:'PUT', body: blob});
+          if(!r.ok) throw new Error('HTTP ' + r.status);
+          part = await r.json();
+        }catch(e){ lastErr = e; await sleep(1500 * (t + 1)); }
+      }
+      if(!part) throw lastErr;
+      parts.push(part);
+      setProg(f.name, (i + 1) / n);
+    }
+    const cr = await api('/api/upload/complete', jsonOpts('POST', {id, uploadId, parts, name:f.name, size:f.size, type:f.type, description}));
+    if(!cr.ok) throw new Error('не удалось завершить (HTTP ' + cr.status + ')');
+  }catch(e){
+    await api('/api/upload/abort', jsonOpts('POST', {id, uploadId}));
+    throw e;
+  }
+}
+
+async function addFiles(files){
+  const desc = $('newDesc').value.trim();
+  $('drop').classList.add('busy');
+  for(const f of files){
+    try{ setProg(f.name, 0); await uploadFile(f, desc); }
+    catch(err){ toast('Не загрузилось «' + f.name + '»: ' + (err.message || err)); }
+  }
+  $('drop').classList.remove('busy');
+  hideProg();
+  $('newDesc').value = '';
+  load();
+}
+
+// ---------- режим разработчика ----------
+function setDev(on){
+  dev = on;
+  if(!on) devCode = null;
+  document.body.classList.toggle('dev', on);
+  $('devToggle').checked = on;
+  render();
+}
+function openCode(){ $('codeInput').value = ''; $('codeErr').textContent = ''; $('codeOverlay').classList.add('show'); setTimeout(() => $('codeInput').focus(), 50); }
+function closeCode(){ $('codeOverlay').classList.remove('show'); $('devToggle').checked = dev; }
+async function submitCode(){
+  const code = $('codeInput').value;
+  let ok = false;
+  try{
+    const r = await fetch(API_URL + '/api/login', {method:'POST', headers:{'X-Dev-Code': code}});
+    ok = r.ok;
+  }catch(e){ $('codeErr').textContent = 'Нет связи с сервером'; return; }
+  if(ok){ devCode = code; $('codeOverlay').classList.remove('show'); setDev(true); }
+  else {
+    $('codeErr').textContent = 'Неверный код';
+    const m = $('codeModal'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
+    $('codeInput').value = ''; $('codeInput').focus();
+  }
+}
+$('devToggle').addEventListener('change', e => { if(e.target.checked){ e.target.checked = false; openCode(); } else setDev(false); });
+$('codeOk').addEventListener('click', submitCode);
+$('codeCancel').addEventListener('click', closeCode);
+$('codeInput').addEventListener('keydown', e => { if(e.key === 'Enter') submitCode(); if(e.key === 'Escape') closeCode(); });
+$('codeOverlay').addEventListener('click', e => { if(e.target === $('codeOverlay')) closeCode(); });
+
+// ---------- выбор файлов ----------
+const drop = $('drop'), input = $('fileInput');
+drop.addEventListener('click', () => input.click());
+input.addEventListener('change', () => { if(input.files.length && dev) addFiles([...input.files]); input.value = ''; });
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if(e.dataTransfer.files.length && dev) addFiles([...e.dataTransfer.files]); });
+
+$('search').addEventListener('input', render);
+load();
+</script>
+</body>
+</html>
